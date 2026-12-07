@@ -1654,13 +1654,19 @@ const kislaTile=(x,y)=>QMAP[y][x];
 const ASKERLER=()=>S.kislalar.map(K=>K.asker).filter(Boolean);
 const kislaAt=(x,y)=>S.kislalar.find(K=>x>=K.x&&x<K.x+3&&y>=K.y&&y<K.y+2);
 const sandAt=(x,y)=>S.kislalar.find(K=>K.asker&&x===K.x+2&&y===K.y+1);
+const GOREV_YER={yuva_okcu:'okçu yuvasında',cadir:'şövalye çadırında',buyu_k:'büyücü kulesinde'};
+function sandalye(K){const a=K.asker;if(a&&a.gorev){const k=td&&td.kule.find(k=>k.i===a.gorev.i&&k.j===a.gorev.j),q=k||(S.tdKule||[]).find(q=>q.i===a.gorev.i&&q.j===a.gorev.j);
+  return toast(`${a.ad} çiftliği korumak için ${GOREV_YER[q&&q.tip]||'savunma bölgesinde'} görevde. Onunla oradan konuşabilirsin.`)}return askerUI(K)}
 function kislaMap(){for(const K of S.kislalar)for(let j=0;j<2;j++)for(let i=0;i<3;i++)MAP[K.y+j][K.x+i]='Q'}
 const adayAt=(x,y)=>S.kislalar.find(K=>K.aday&&x===K.x+1&&y===K.y+2);
 const ADLAR=['Bora','Tolga','Alp','Kaan','Arda','Mert','Cem','Oğuz','Ece','Selin','Zeynep','Elif','Deniz','Aslı','Defne','Barış','Emre','Kerem','Nehir','Ilgaz','Tuna','Yağmur'];
 const haftaNo=g=>Math.floor((g-1)/7);
 const zar=()=>Math.max(1,Math.min(10,Math.round(1+Math.random()*4+Math.random()*4+(Math.random()<.15?2:0))));
 function adayYap(){const a={ad:ADLAR[Math.floor(Math.random()*ADLAR.length)],str:zar(),dex:zar(),int:zar(),gs:1+Math.floor(Math.random()*9999)};
-  const t=a.str+a.dex+a.int;a.bedel=Math.round((t*t*1.5+t*15)/5)*5;a.maas=Math.round((t*t*.4+t*4)/5)*5;return a}
+  const t=a.str+a.dex+a.int;a.maas=Math.round((t*t*.4+t*4)/5)*5;a.bedel=Math.round(a.maas/2/5)*5;return a}
+/* işe alma bedeli: haftalık maaşın yarısı; ilk savunmacı bedava */
+const ilkAsker=()=>!S.ilkAsker&&!(S.kislalar||[]).some(k=>k.asker);
+const adayBedel=a=>ilkAsker()?0:Math.round(a.maas/2/5)*5;
 const askerBorc=a=>Math.max(0,haftaNo(S.gun)-a.odenen-1);
 const askerPerf=a=>askerBorc(a)>=1?.9:1;
 const askerOdenecek=a=>Math.max(0,haftaNo(S.gun)-a.odenen)*a.maas;
@@ -1730,15 +1736,15 @@ function yetenekUI(K){const a=K&&K.asker;if(!a)return;const pu=a.puan||0,ag=a.si
     <div style="display:flex;gap:8px;margin-top:10px">${ag.map(kol).join('')}</div>${geri}`,c=>{c.querySelector('#x').onclick=close;c.querySelector('#g').onclick=()=>askerUI(K);
     c.querySelectorAll('[data-y]').forEach(el=>el.onclick=()=>{if(el.disabled)return;const id=el.dataset.y,i=+el.dataset.i,d=ag.find(q=>q.id===id);if(!(a.puan>0)||yt(a,id)!==i)return;
       a.yet=a.yet||{};a.yet[id]=i+1;a.puan--;sfx('yerlestir');save();toast(`${a.ad}: ${d.ad} ${i+1}. kademe — ${d.ad4[i]}`);yetenekUI(K)})})}
-function adayUI(K){const a=K&&K.aday;if(!a)return;const ok=S.hile||S.altin>=a.bedel;
+function adayUI(K){const a=K&&K.aday;if(!a)return;const bd=adayBedel(a),ok=S.hile||S.altin>=bd;
   modal(`<div class="big"><img src="${askerPort(a.gs)}" alt=""><div><h2>${a.ad}</h2><p>"Selam! Kışlan boş duruyormuş. Kule savunmasında yanında savaşırım, yeter ki maaşımı aksatma."</p></div></div>
     ${statHTML(a)}
-    <div class="rlist"><div class="rrow ${ok?'ok':'no'}"><img src="${iconURL('altin_k')}" alt=""><span>İşe alma bedeli</span><b>${S.hile?'Bedava':a.bedel+' altın'}</b></div>
+    <div class="rlist"><div class="rrow ${ok?'ok':'no'}"><img src="${iconURL('altin_k')}" alt=""><span>İşe alma bedeli</span><b>${S.hile||!bd?'Bedava'+(bd?'':' (ilk savunmacı)'):bd+' altın'}</b></div>
     <div class="rrow ok"><img src="${iconURL('altin_k')}" alt=""><span>Haftalık maaş</span><b>${a.maas} altın</b></div></div>
-    <p><small>Bu haftanın maaşı işe alma bedeline dahil. Maaş her pazartesi yenilenir ve pazara kadar kışla kapısında ödenir. Bir hafta ödenmezse %90 performansla çalışır ve borç sonraki haftanın maaşına eklenir; iki hafta üst üste ödenmezse köyü terk eder.${a.gun===S.gun?'':''} Teklifi kabul etmezsen yarın sabah başka biri gelir.</small></p>
+    <p><small>İşe alma bedeli haftalık maaşın yarısı${bd?'':'; ilk savunmacın bedava'}, bu haftanın maaşı da buna dahil. Maaş her pazartesi yenilenir ve pazara kadar kışla kapısında ödenir. Bir hafta ödenmezse %90 performansla çalışır ve borç sonraki haftanın maaşına eklenir; iki hafta üst üste ödenmezse köyü terk eder.${a.gun===S.gun?'':''} Teklifi kabul etmezsen yarın sabah başka biri gelir.</small></p>
     <div class="btns"><button class="btn" id="x">Şimdilik hayır</button><button class="btn y" id="al" ${ok?'':'disabled'}>Takıma al</button></div>`,c=>{
     c.querySelector('#x').onclick=close;
-    c.querySelector('#al').onclick=()=>{if(!K.aday||K.asker)return close();if(!S.hile){if(S.altin<a.bedel)return toast('Altının yetmiyor.');S.altin-=a.bedel}
+    c.querySelector('#al').onclick=()=>{if(!K.aday||K.asker)return close();if(!S.hile){if(S.altin<bd)return toast('Altının yetmiyor.');S.altin-=bd}S.ilkAsker=1;
       K.asker={ad:a.ad,str:a.str,dex:a.dex,int:a.int,maas:a.maas,gs:a.gs,odenen:haftaNo(S.gun),vurus:0,oldu:0};K.aday=null;
       close();sfx('hazir');save();last='';hud();toast(`${a.ad} takıma katıldı! Kışlanın kapısında oturup bekleyecek. Onunla konuşup silah ve yemek verebilir, maaşını ödeyebilirsin.`)}})}
 function askerUI(K){const a=K&&K.asker;if(!a)return;const yeni=()=>askerUI(K);const b=askerBorc(a),now=haftaNo(S.gun),od=a.odenen>=now,tut=askerOdenecek(a),kalan=6-((S.gun-1)%7);
@@ -1802,6 +1808,8 @@ function oturTex(gs,sl){return cache('otur'+gs+(sl||''),()=>{
     for(const x of [22,34]){cyl(P,x,50,9,8,HX('#3a3a44'));rect(P,x-1,56,11,6,HX('#3a2818'),{bev:1})}outl(P,[30,20,14],.5)});
   g.drawImage(arka,0,0);g.save();g.beginPath();g.rect(0,0,64,52);g.clip();g.drawImage(askerTex(gs,'down',0,sl),0,8);g.restore();g.drawImage(on,0,0);c.ox=0;c.oy=-2;return c})}
 function drawOturan(K){const a=K.asker;if(!a)return;const X=(K.x+2)*T,Y=(K.y+1)*T;
+  /* görevdeki savunmacı kışla önünde oturmaz (bacadan duman tütmeye devam eder) */
+  if(a.gorev){if(Math.random()<.1)parts.push({x:K.x*T+36+Math.random()*2,y:K.y*T-9,vx:2+Math.random()*3,vy:-8-Math.random()*5,t:1.6,c:'rgba(215,215,220,.55)',s:Math.random()<.5?1.5:2,g:0});return}
   const t=oturTex(a.gs,a.silah);ctx.drawImage(t,X,Y-2+(Math.floor(clock*1.2)%2?0:.25),16,18);
   if(Math.random()<.1)parts.push({x:K.x*T+36+Math.random()*2,y:K.y*T-9,vx:2+Math.random()*3,vy:-8-Math.random()*5,t:1.6,c:`rgba(${200+Math.random()*30|0},${200+Math.random()*30|0},${205+Math.random()*30|0},.55)`,s:Math.random()<.5?1.5:2,g:0});
   if(lvHazir(a)||(a.puan||0)>0){const by=Y-8+Math.sin(clock*4)*1.3,pl=.5+.5*Math.sin(clock*6);ctx.fillStyle=`rgba(90,190,60,${.85+.15*pl})`;ctx.beginPath();ctx.arc(X+8,by,4.6,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=.6;ctx.stroke();
@@ -2454,7 +2462,7 @@ function tdUI(){
   let alt='';
   if(td.sec&&td.sec.tip==='kule'){const k=td.sec.k,K=KULE[k.tip||'okcu'],a=kuleAsker(k);let bil='',ek='';
     if(!K.silah)bil=`hasar ${String(Math.round(OKCU.hasar*kCarp(k)*10)/10).replace('.',',')} · ${k.vurus||0} vuruş · ${k.oldu||0} yaratık`;
-    else if(a){const g=kuleGuc(k,a);bil=`<b>${a.ad}</b> <small>Sv ${a.lv||1}${lvHazir(a)?' ⬆':''}</small>${efChip(a,1)} görevde · hasar ${String(g.hasar).replace('.',',')} ±%6 · ${(1/g.aralik).toFixed(2).replace('.',',')}/sn${g.alan?' · alan hasarı':''}${k.tip==='cadir'?' · yanından geçenleri yavaşlatır':''}${askerPerf(a)<1?' · %90 performans':''}<br>${k.vurus||0} vuruş · ${k.oldu||0} yaratık`;ek=(k.tip==='cadir'?`<button class="btn y" id="tdrp">⚑ Toplanma noktası</button>`:'')+`<button class="btn" id="tdcoz">Görevden al</button>`}
+    else if(a){const g=kuleGuc(k,a);bil=`<b>${a.ad}</b> <small>Sv ${a.lv||1}${lvHazir(a)?' ⬆':''}</small>${efChip(a,1)} görevde · hasar ${String(g.hasar).replace('.',',')} ±%6 · ${(1/g.aralik).toFixed(2).replace('.',',')}/sn${g.alan?' · alan hasarı':''}${k.tip==='cadir'?' · yanından geçenleri yavaşlatır':''}${askerPerf(a)<1?' · %90 performans':''}<br>${k.vurus||0} vuruş · ${k.oldu||0} yaratık`;ek=(k.tip==='cadir'?`<button class="btn y" id="tdrp">⚑ Toplanma noktası</button>`:'')+`<button class="btn" id="tdkon">💬 Konuş</button><button class="btn" id="tdcoz">Görevden al</button>`}
     else{const AS=ASKERLER(),uy=AS.filter(A=>A.silah===K.silah);bil='Boş yuva. ';
       if(!AS.length)bil+='Kışlalarında savunmacı yok.';else if(!uy.length)bil+=`Elinde ${ITEMS[K.silah].ad.toLowerCase()} olan savunmacı yok (kışla kapısında ver).`;
       else{bil+='Atamak için savunmacı seç'+(uy.some(A=>A.gorev)?' (↺: başka yuvadan alınır)':'')+'.';ek=uy.map(A=>`<button class="btn y" data-ata="${AS.indexOf(A)}">${A.ad}${A.gorev?' ↺':''}</button>`).join('')}}
@@ -2474,6 +2482,7 @@ function tdUI(){
   el.innerHTML=`<div class="tdtop">${orta}<button class="btn" id="tdhiz">${td.hiz}×</button></div>${alt}`;
   const q=s=>el.querySelector(s);
   if(q('#tdbas'))q('#tdbas').onclick=()=>{if(S.hile)tdDalga()};if(q('#tdtur'))q('#tdtur').onclick=()=>{if(td.arada&&S.hile)tdTurUI()};if(q('#tdboru'))q('#tdboru').onclick=()=>saldiriBaslat(false);q('#tdhiz').onclick=()=>{td.hiz=td.hiz===1?2:td.hiz===2?3:1;tdUI()};
+  if(q('#tdkon'))q('#tdkon').onclick=()=>{const a=kuleAsker(td.sec.k),K=a&&S.kislalar.find(K=>K.asker===a);if(K)askerUI(K)};
   if(q('#tdrp'))q('#tdrp').onclick=()=>{td.rally=td.sec.k;td.sec=null;tdUI();toast('Çadırın menzili içinde koridorda bir noktaya dokun.')};
   if(q('#tdup'))q('#tdup').onclick=()=>{const k=td.sec.k;if(kSev(k)>=KMAX)return;const m=kMaliyet(k);
     if(!S.hile){if(S.altin<m.altin||have('tas')<m.tas||have('odun')<m.odun)return toast('Kaynakların yetmiyor.');S.altin-=m.altin;takeItem('tas',m.tas);takeItem('odun',m.odun)}
@@ -3500,10 +3509,14 @@ function useObj(o,tool,it){
 }
 function openFridge(){cont={arr:S.dolap,mode:'dolap'};sellOpen=true;bagWas=bagOpen;bagOpen=true;pick=-1;held.length=0;clearGoal();sfx('kapi');last='';hud()}
 function openChest(o){cont={arr:o.items,mode:'chest',o};sellOpen=true;bagWas=bagOpen;bagOpen=true;pick=-1;held.length=0;clearGoal();sfx('kapi');last='';hud()}
-function act(x,y){aletAdim=0;
-  if(modalOpen||P.moving||P.anim)return;
+function act(x,y){
+  if(modalOpen||P.moving||P.anim){aletAdim=0;return}
   face(x,y);
   const c=tile(x,y),key=x+','+y,s=S.toprak[key],it=S.inv[S.sel],tool=it?aletTur(it.id):null,tsev=it?aletSev(it.id):0,ag=AGUC[tsev];
+  /* alet elde kalır; ama 6 kareden fazla işlem yapmadan yürüyerek gelindiyse ilk iş yapılmaz (karakter hedefin yanında durur), ikinci dokunuşta yapılır */
+  {const uz=aletAdim>6;aletAdim=0;
+    if(uz&&['capa','balta','kazma'].includes(tool)){const isH=(tool==='balta'&&'TKǦ'.includes(c))||(tool==='kazma'&&('RƦ'.includes(c)||!!ORE[c]||!!s))||(tool==='capa'&&(c==='.'||!!s))||(tool!=='capa'&&!!objAt(x,y));
+      if(isH){if(goal)goal.rep=null;return}}}
   if(SC==='cave'){
     if(c==='L')return exitMine();
     if(ORE[c]){
@@ -3525,7 +3538,7 @@ function act(x,y){aletAdim=0;
   if(SC==='out'&&c==='Ğ')return enikSev();
   if(SC==='out'&&c==='Ü')return tuccarUI();
   if(SC==='out'&&adayAt(x,y))return adayUI(adayAt(x,y));
-  if(SC==='out'&&sandAt(x,y))return askerUI(sandAt(x,y));
+  if(SC==='out'&&sandAt(x,y))return sandalye(sandAt(x,y));
   if(c==='Q')return enterKisla(kislaAt(x,y));
   if(c==='C')return enterKumes();
   if(c==='M')return enterMine();
@@ -3677,7 +3690,7 @@ function update(dt){
 /* çapa/balta/kazma seçiliyken kullanmadan 6 kareden fazla yürünürse el boşa döner */
 let aletAdim=0,aletSel=-2;
 function aletAdimSay(){const it=S.sel>=0&&S.inv[S.sel];if(!it||!['capa','balta','kazma'].includes(aletTur(it.id))){aletAdim=0;aletSel=S.sel;return}
-  if(S.sel!==aletSel){aletSel=S.sel;aletAdim=0}if(++aletAdim>6){S.sel=-1;aletAdim=0;last='';hud()}}
+  if(S.sel!==aletSel){aletSel=S.sel;aletAdim=0}++aletAdim}
 function step(dx,dy){aletAdimSay();
   {const nx=S.p.x+dx,ny=S.p.y+dy,now=performance.now();if(now-lastStep>110){lastStep=now;if(!(SC==='out'&&nx>=OX))sfx(SC==='in'||SC==='kisla'?'ayak_tahta':SC==='cave'?'ayak_yol':SC==='kumes'?'ayak_toprak':SC==='td'?(tile(nx,ny)==='^'?'ayak_cim':tile(nx,ny)==='P'||tile(nx,ny)==='='?'ayak_yol':'ayak_toprak'):S.toprak[nx+','+ny]?'ayak_toprak':tile(nx,ny)==='P'?'ayak_yol':'ayak_cim')}}
   P.sx=P.px;P.sy=P.py;S.p.x+=dx;S.p.y+=dy;P.t=0;P.len=dx&&dy?1.41:1;P.moving=true}
