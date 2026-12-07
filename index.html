@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tokat">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <meta name="theme-color" content="#6b4226">
 <title>Tokat 1.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3854,6 +3859,8 @@ function isinma(){if(SC==='out')return;const s0=SC,W0=W,H0=H,px=P.px,py=P.py,cx=
   try{SC='out';W=WW;H=WH;S.p={x:START.x,y:START.y,dir:'down'};P.px=START.x*T;P.py=START.y*T;render()}catch(e){}
   SC=s0;W=W0;H=H0;S.p=p0;P.px=px;P.py=py;camX=cx;camY=cy;try{render()}catch(e){}}
 isinma();
+/* ana ekrana eklenen sürüm internetsiz de açılsın: yalnız kendi sitesinde (Claude içinde ve dosyadan açılınca değil) */
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 requestAnimationFrame(loop);
 })();
 </script>
