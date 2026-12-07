@@ -26,8 +26,9 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 </head>
 <body>
 <style>
-html,body{height:100%;overflow:hidden;overscroll-behavior:none}
-.wrap{position:fixed;inset:0;width:100%;height:100%;margin:0;padding:0;display:flex;flex-direction:column}
+/* iOS'taki WKWebView tabanlı tarayıcılar (Chrome, Firefox, uygulama içi) döndürmede position:fixed öğeleri yeniden boyutlandırmıyor; bu yüzden hiç fixed kullanılmaz, her şey sayfa kadar olan body'ye göre konumlanır */
+html,body{height:100%;width:100%;overflow:hidden;overscroll-behavior:none}body{position:relative}
+.wrap{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;display:flex;flex-direction:column}
 .top{display:flex;align-items:center;gap:8px;flex:none}
 h1{margin:0;font-size:28px;line-height:1.05;font-weight:700;color:var(--wood);text-shadow:2px 2px 0 var(--sun);flex:1}
 :root[data-theme=dark] h1{color:var(--sun);text-shadow:2px 2px 0 var(--wood)}
@@ -103,7 +104,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;image-rend
 :root[data-theme=dark] .rrow.ok b{color:#7ed957}
 .sc.silik{opacity:.4}
 .sc .ok{font-size:12px;color:#2f7a3a;font-weight:800}
-.ghostitem{position:fixed;width:48px;height:48px;pointer-events:none;z-index:10;transform:translate(-50%,-60%);image-rendering:pixelated;filter:drop-shadow(2px 3px 0 rgba(0,0,0,.4));display:none}
+.ghostitem{position:absolute;width:48px;height:48px;pointer-events:none;z-index:10;transform:translate(-50%,-60%);image-rendering:pixelated;filter:drop-shadow(2px 3px 0 rgba(0,0,0,.4));display:none}
 .hiz{position:absolute;right:6px;bottom:6px;background:rgba(46,28,15,.85);color:#7ed957;border:2px solid #7ed957;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800;display:none;z-index:1;pointer-events:none}
 .hiz.on{display:block}
 .eatinfo{margin:6px 0 2px;font-size:15px}
@@ -144,7 +145,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;image-rend
 .opbar::after{content:'';position:absolute;right:-1px;top:50%;transform:translateY(-50%)}
 .opbar i{display:block;height:100%;background:linear-gradient(90deg,#ff8a24,#ffd23f);transition:width .3s}
 .ktip{margin:8px 0 0;color:#fff3d6;opacity:.75;font-size:13px;text-align:center}
-.amt{position:fixed;z-index:11;background:var(--panel);color:var(--ink);border:3px solid var(--wood);border-radius:12px;padding:10px 12px;width:min(300px,92vw);box-shadow:0 6px 0 #4a2c18;display:none}
+.amt{position:absolute;z-index:11;background:var(--panel);color:var(--ink);border:3px solid var(--wood);border-radius:12px;padding:10px 12px;width:min(300px,92vw);box-shadow:0 6px 0 #4a2c18;display:none}
 .amt.on{display:block}
 .amt .ah{display:flex;align-items:center;gap:8px;font-size:16px}
 .amt .ah img{width:28px;height:28px;image-rendering:pixelated}
@@ -169,7 +170,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;image-rend
 .buyr{width:100%;height:40px;accent-color:#3f9a45}
 .sumrow{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed rgba(128,90,50,.4)}
 .sumrow.t{font-weight:700;border:0}
-.toast{position:fixed;left:50%;top:46%;transform:translateX(-50%);background:#2a1a0e;color:#fff3d6;padding:10px 16px;border-radius:10px;border:2px solid var(--sun);opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center;z-index:9}
+.toast{position:absolute;left:50%;top:46%;transform:translateX(-50%);background:#2a1a0e;color:#fff3d6;padding:10px 16px;border-radius:10px;border:2px solid var(--sun);opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center;z-index:9}
 .toast.on{opacity:1}
 .help kbd{font:inherit;background:rgba(128,90,50,.15);border-radius:5px;padding:0 6px;border:1px solid currentColor}
 .help p{font-size:15px}
@@ -220,13 +221,13 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;image-rend
 <div class="amt" id="amt"></div>
 
 <style>
-.modal{position:fixed;inset:0;background:rgba(20,12,6,.55);display:none;place-items:center;padding:16px;z-index:8}
+.modal{position:absolute;inset:0;background:rgba(20,12,6,.55);display:none;place-items:center;padding:16px;z-index:8}
 .modal.on{display:grid}
 .card{background:var(--panel);color:var(--ink);border:4px solid var(--wood);border-radius:14px;padding:18px 20px;width:min(420px,100%);box-shadow:0 8px 0 #4a2c18}
 .card{max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:auto;scrollbar-color:#8b5a2b rgba(139,90,43,.15)}
 .card::-webkit-scrollbar{width:10px}.card::-webkit-scrollbar-track{background:rgba(139,90,43,.15);border-radius:5px;margin:8px 0}.card::-webkit-scrollbar-thumb{background:#8b5a2b;border-radius:5px;border:2px solid var(--panel)}
 .card{scrollbar-width:none}.card::-webkit-scrollbar{display:none}.card{padding-right:26px}
-.msc{position:fixed;width:8px;border-radius:4px;background:rgba(139,90,43,.18);display:none;z-index:9;touch-action:none}
+.msc{position:absolute;width:8px;border-radius:4px;background:rgba(139,90,43,.18);display:none;z-index:9;touch-action:none}
 .msc.on{display:block}.msc b{position:absolute;left:-3px;right:-3px;border-radius:7px;background:#8b5a2b;border:2px solid #f3e3c0;box-shadow:0 1px 2px rgba(0,0,0,.3);min-height:30px}
 .card.uzun{box-shadow:0 8px 0 #4a2c18,inset 0 -14px 10px -10px rgba(74,44,24,.35)}
 .card h2{margin:0 0 8px;font-size:26px;line-height:1.1;color:var(--wood)}
@@ -398,7 +399,7 @@ async function bulutBaglan(){
     return db.collection('data/users/'+id).doc('kayit')}catch(e){return null}}
 async function yukleKayit(){
   const ld=document.createElement('div');ld.textContent='Çiftlik yükleniyor…';
-  ld.style.cssText='position:fixed;inset:0;display:grid;place-items:center;background:#2b1b10;color:#f6e7c8;font:800 20px Nunito,sans-serif;z-index:999';document.body.appendChild(ld);
+  ld.style.cssText='position:absolute;inset:0;display:grid;place-items:center;background:#2b1b10;color:#f6e7c8;font:800 20px Nunito,sans-serif;z-index:999';document.body.appendChild(ld);
   let local=null,bulut=null;try{local=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   if(window.claude&&typeof claude.use==='function'){KAYIT=await bulutBaglan();
     if(KAYIT){try{const sn=await zamanAsimi(KAYIT.get(),9000);if(sn&&sn.exists){const d=sn.data();if(d&&typeof d.json==='string')bulut=JSON.parse(d.json)}}catch(e){}}}
