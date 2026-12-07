@@ -1295,9 +1295,6 @@ fit();const fitRO=new ResizeObserver(fit);fitRO.observe($('stage'));
 let ekranSon='';
 function ekranKontrol(zorla){const vv=window.visualViewport,w=Math.round(vv?vv.width:innerWidth),h=Math.round(vv?vv.height:innerHeight),st=$('stage'),k=[w,h,innerWidth,innerHeight,st.clientWidth,st.clientHeight].join('x');
   if(!zorla&&k===ekranSon)return;ekranSon=k;uipT=0;
-  /* sabit konumlu çerçeve bazı iPad'lerde döndürmede eski boyutta kalıyor: boyutu ölçülen pencereye göre elle ver */
-  const wr=document.querySelector('.wrap'),de=document.documentElement,W1=vv?Math.round(vv.width):innerWidth,H1=vv?Math.round(vv.height):innerHeight;
-  if(wr&&W1&&H1){wr.style.width=W1+'px';wr.style.height=H1+'px'}
   fit();try{window.__olc&&window.__olc()}catch(e){}try{last='';typeof tdUIk!=='undefined'&&(tdUIk='')}catch(e){}window.scrollTo(0,0)}
 const ekranDondu=()=>{for(const t of [0,60,200,450,900,1600])setTimeout(()=>ekranKontrol(true),t)};
 addEventListener('resize',ekranDondu);addEventListener('orientationchange',ekranDondu);try{screen.orientation&&screen.orientation.addEventListener('change',ekranDondu)}catch(e){}
