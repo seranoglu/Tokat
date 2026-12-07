@@ -33,6 +33,8 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 <style>
 /* iOS'taki WKWebView tabanlı tarayıcılar (Chrome, Firefox, uygulama içi) döndürmede position:fixed öğeleri yeniden boyutlandırmıyor; bu yüzden hiç fixed kullanılmaz, her şey sayfa kadar olan body'ye göre konumlanır */
 html,body{height:100%;width:100%;overflow:hidden;overscroll-behavior:none}body{position:relative}
+/* ana ekrandan açılan uygulamada (iOS, saydam durum çubuğu) %100 yükseklik durum çubuğu kadar kısa kalıyor ve altta bant oluşuyor: tam ekran yüksekliği kullan */
+@media (display-mode: standalone){html,body{height:100vh;height:100lvh}}
 .wrap{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;display:flex;flex-direction:column}
 .top{display:flex;align-items:center;gap:8px;flex:none}
 h1{margin:0;font-size:28px;line-height:1.05;font-weight:700;color:var(--wood);text-shadow:2px 2px 0 var(--sun);flex:1}
