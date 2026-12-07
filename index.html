@@ -3367,7 +3367,7 @@ function settingsUI(){
     <button class="btn" id="hile">Hile modu: ${S.hile?'Açık (üretim bedava)':'Kapalı'}</button>
     <button class="btn r" id="rs">Oyunu resetle</button>
     <button class="btn" id="x">Oyuna dön</button></div>
-    <p style="margin-top:10px;font-size:12px;opacity:.7">Müzik: "The Path to the Sunken Temple". Kazmanın taşa vurma sesi: "Pick Hitting Rock", OpenGameArt.org.</p>
+    <p style="margin-top:10px;font-size:12px;opacity:.7">Müzik: "The Path to the Sunken Temple", saldırıda "Farm Under Attack". Kazmanın taşa vurma sesi: "Pick Hitting Rock", OpenGameArt.org.</p>
     <p style="margin-top:10px;font-size:12px;opacity:.7">Ekran: ${(()=>{const vv=window.visualViewport,st=$('stage');return `pencere ${innerWidth}×${innerHeight} · görünür ${vv?Math.round(vv.width)+'×'+Math.round(vv.height):'-'} · belge ${document.documentElement.clientWidth}×${document.documentElement.clientHeight} · oyun ${st.clientWidth}×${st.clientHeight} · cihaz ${screen.width}×${screen.height} · ${(screen.orientation&&screen.orientation.type)||(matchMedia('(orientation: landscape)').matches?'yatay':'dikey')}${window.top!==window?' · çerçeve içinde':''}`})()}</p>`,c=>{
     c.querySelector('#x').onclick=close;
     c.querySelector('#fs').onclick=()=>{
@@ -3402,20 +3402,22 @@ const HITS=8;
 let AC=null,OUT=null,soundOn=true,V=1,noiseBuf=null,lastStep=0;
 try{soundOn=localStorage.getItem('tokatdew-ses')!=='0'}catch(e){}
 /* arka plan müziği: "The Path to the Sunken Temple" (kullanıcının Suno şarkısı), index.html'in yanındaki muzik.mp3; döngüde, ses ayarlardan */
-let muzikSes=.45,muzikEl=null,muzikG=null,muzikHedef=0;
+let muzikSes=.45,muzikEl=null,muzikHedef=0,muzikT=0;
 try{const v=parseFloat(localStorage.getItem('tokat-muzik'));if(v>=0&&v<=1)muzikSes=v}catch(e){}
-function muzikBasla(){const a=audio();if(!a)return;
-  if(!muzikEl){muzikEl=new Audio('muzik.mp3');muzikEl.loop=true;muzikEl.preload='auto';
-    try{const src=a.createMediaElementSource(muzikEl);muzikG=a.createGain();muzikG.gain.value=0;src.connect(muzikG);muzikG.connect(a.destination)}catch(e){muzikG=null}}
-  muzikGuncel(true)}
-/* hedef ses: ayar × sahne (ev/maden/kümes/kışla biraz kısık, uykuda çok kısık); ses kapalıysa ya da %0 ise durur */
-function muzikGuncel(hemen){if(!muzikEl)return;const sahne=uyku?.25:SC==='out'?1:.6,h=soundOn?muzikSes*sahne*.6:0;muzikHedef=h;
-  if(h<=0.001){if(!muzikEl.paused&&(hemen||!muzikG||muzikG.gain.value<.002))muzikEl.pause()}
-  else if(muzikEl.paused){const p=muzikEl.play();if(p&&p.catch)p.catch(()=>{})}
-  if(muzikG){const a=AC;muzikG.gain.cancelScheduledValues(a.currentTime);muzikG.gain.setTargetAtTime(h,a.currentTime,hemen?.05:.6)}else muzikEl.volume=Math.min(1,h)}
-addEventListener('pointerdown',()=>{if(soundOn&&muzikSes>0){if(!muzikEl)muzikBasla();else if(muzikEl.paused)muzikGuncel(true)}},{capture:true});
-addEventListener('keydown',()=>{if(soundOn&&muzikSes>0){if(!muzikEl)muzikBasla();else if(muzikEl.paused)muzikGuncel(true)}},{capture:true});
-let muzikSon='';
+/* iki parça: huzur (her zamanki) ve savaş (boru çalınınca ya da saldırı vakti gelince başlar; saldırı bitip son kaçak yaratık çiftlikten çıkınca huzura döner) */
+const PARCA={huzur:{src:'muzik.mp3'},savas:{src:'muzik2.mp3'}};
+function parcaHazirla(a,p){if(p.el)return;p.el=new Audio(p.src);p.el.loop=true;p.el.preload='auto';
+  try{const s0=a.createMediaElementSource(p.el);p.g=a.createGain();p.g.gain.value=0;s0.connect(p.g);p.g.connect(a.destination)}catch(e){p.g=null}}
+function muzikBasla(){const a=audio();if(!a)return;for(const k in PARCA)parcaHazirla(a,PARCA[k]);muzikEl=PARCA.huzur.el;muzikGuncel(true)}
+const savasMuzigi=()=>!!td&&(!!td.saldiri||!!(td.kacak&&td.kacak.length));
+/* hedef ses: ayar × sahne (ev/maden/kümes/kışla %60, uykuda %25); sessize inen parça durdurulur, savaş parçası her saldırıda baştan başlar */
+function muzikGuncel(hemen){if(!muzikEl)return;const sahne=uyku?.25:SC==='out'?1:.6,h=soundOn?muzikSes*sahne*.6:0,aktif=savasMuzigi()?'savas':'huzur';muzikHedef=h;
+  for(const k in PARCA){const p=PARCA[k],t=k===aktif?h:0;
+    if(t>0.001&&p.el.paused){if(k==='savas'&&p.bitti!==false)try{p.el.currentTime=0}catch(e){}p.bitti=false;const r=p.el.play();if(r&&r.catch)r.catch(()=>{})}
+    if(p.t!==t||hemen){p.t=t;if(p.g){const c=AC.currentTime;p.g.gain.cancelScheduledValues(c);p.g.gain.setValueAtTime(p.g.gain.value,c);p.g.gain.setTargetAtTime(t,c,hemen?.05:(t>0?.5:.9))}else p.el.volume=Math.min(1,t)}
+    if(t<=0.001&&!p.el.paused&&(!p.g||p.g.gain.value<.003)){p.el.pause();if(k==='savas')p.bitti=true}}}
+addEventListener('pointerdown',()=>{if(soundOn&&muzikSes>0){if(!muzikEl)muzikBasla();else muzikGuncel(false)}},{capture:true});
+addEventListener('keydown',()=>{if(soundOn&&muzikSes>0){if(!muzikEl)muzikBasla();else muzikGuncel(false)}},{capture:true});
 function audio(){
   if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'})}catch(e){return null}
     const cmp=AC.createDynamicsCompressor();cmp.threshold.value=-14;cmp.knee.value=12;cmp.ratio.value=4;cmp.attack.value=.003;cmp.release.value=.15;
@@ -3882,7 +3884,7 @@ let prev=performance.now(),saveT=0;
 let loopHata=0,ekranT=0;
 function loop(now){
   const dt=Math.min(.05,(now-prev)/1000);prev=now;clock+=dt;
-  {const k=SC+'|'+!!uyku;if(k!==muzikSon){muzikSon=k;try{muzikGuncel(false)}catch(e){}}}
+  muzikT+=dt;if(muzikT>.25){muzikT=0;try{muzikGuncel(false)}catch(e){}}
   ekranT+=dt;if(ekranT>.5){ekranT=0;try{ekranKontrol()}catch(e){}}
   /* bir karede hata olsa da oyun döngüsü durmasın */
   requestAnimationFrame(loop);
