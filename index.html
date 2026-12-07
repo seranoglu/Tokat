@@ -185,6 +185,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;image-rend
 .sekmeler{display:flex;gap:6px;margin-left:auto}
 .sekme{display:flex;align-items:center;gap:5px;padding:5px 10px 5px 7px;border-radius:10px;border:2px solid rgba(139,90,43,.45);background:rgba(139,90,43,.12);font-weight:800;font-size:14px;color:inherit}
 .muzsat{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:light-dark(rgba(139,90,43,.12),rgba(255,255,255,.07));font-weight:700}.muzsat input{flex:1;accent-color:#3f8a3a;min-width:0}.muzsat b{min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
+.koli{display:grid;grid-template-columns:repeat(4,1fr);max-width:176px;margin:0 auto;gap:4px;padding:8px;border-radius:10px;background:#c8955a;box-shadow:inset 0 0 0 3px #8a5a2b,inset 0 4px 8px rgba(0,0,0,.25)}.koli .goz{aspect-ratio:1;background:#a8743c;border-radius:50%;box-shadow:inset 0 3px 5px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;position:relative}.koli .goz img{width:82%;image-rendering:pixelated}.koli .goz.sal img{animation:kulS 1.6s ease-in-out infinite}.koli .goz i{position:absolute;bottom:-3px;font-style:normal;font-size:10px;font-weight:800;color:#fff;text-shadow:0 1px 2px #000}.koli .goz.fazla{font-weight:800;color:#fff;font-size:13px}.koli .bos{grid-column:1/-1;margin:2px;color:#4a2a12;font-size:13px}.kolbas{margin:12px 0 6px;font-size:15px}.kolfazla{margin:6px 0 0;font-size:12px;text-align:center}@keyframes kulS{0%,100%{transform:rotate(0)}50%{transform:rotate(6deg)}}
 .tliste{display:grid;gap:6px}.tsat{display:flex;align-items:center;gap:8px;background:light-dark(rgba(139,90,43,.1),rgba(255,255,255,.06));border-radius:10px;padding:5px 7px}.tsat span{flex:1;min-width:0;line-height:1.2}.tsat .btn{padding:6px 9px;font-size:13px}
 .sekme.on{background:#8b5a2b;border-color:#6b4226;color:#fff3d6;box-shadow:0 2px 0 #4a2c18}
 @media (max-width:400px){.sekme span{display:none}.sekme{padding:6px 8px}}
@@ -387,12 +388,12 @@ const KULCE={bakir:'bakir_k',demir:'demir_k',altin:'altin_k'},OCAK_CEV=60,OCAK_Y
 const ocakCan=o=>!!(o.cev&&o.cev.n>=4&&(o.yak||0)>=1&&(!o.kulce||(o.kulce.id===KULCE[o.cev.id]&&o.kulce.n<MAXN)));
 const MAKINE={kazan:k=>({id:'r_'+k,n:1}),tohummak:k=>({id:'t_'+k,n:2})};
 const YEMEK_AD={salgam:'Şalgam sote',patates:'Patates kavurma',havuc:'Havuç sote',cilek:'Çilek kompostosu',domates:'Domates sote',lahana:'Lahana kavurma',misir:'Tereyağlı mısır',kabak:'Bal kabağı sote',biber:'Biber kavurma',sogan:'Soğan kavurma',sarimsak:'Sarımsaklı sote',patlican:'Patlıcan kızartması'};
-for(const [k,c] of Object.entries(CROPS))ITEMS['y_'+k]={ad:YEMEK_AD[k],fiyat:Math.round(c.fiyat*3),islem:k,tabak:1};
-ITEMS.yumurta={ad:'Yumurta',fiyat:25};ITEMS.y_yumurta={ad:'Sahanda yumurta',fiyat:90,tabak:1};
+for(const [k,c] of Object.entries(CROPS))ITEMS['y_'+k]={ad:YEMEK_AD[k],fiyat:Math.round(c.fiyat*1.3),islem:k,tabak:1};
+ITEMS.yumurta={ad:'Yumurta',fiyat:18};ITEMS.y_yumurta={ad:'Sahanda yumurta',fiyat:Math.round(18*1.3),tabak:1};
 /* birden çok malzemeli tarifler (her malzemeden 1'er tane) */
 const TARIF={menemen:{ad:'Menemen',mal:['domates','biber','yumurta']},tortilla:{ad:'Tortilla',mal:['sogan','patates','yumurta']}};
 const malF=m=>CROPS[m]?CROPS[m].fiyat:ITEMS[m].fiyat;
-for(const [k,t] of Object.entries(TARIF)){const top=t.mal.reduce((a,m)=>a+malF(m),0);ITEMS['y_'+k]={ad:t.ad,fiyat:Math.round(top*2.5),tabak:1,tarif:1}}
+for(const [k,t] of Object.entries(TARIF)){const top=t.mal.reduce((a,m)=>a+malF(m),0);ITEMS['y_'+k]={ad:t.ad,fiyat:Math.round(top*1.3),tabak:1,tarif:1}}
 for(const [k,c] of Object.entries(CROPS)){ITEMS['t_'+k]=ITEMS['t_'+k]||{ad:c.ad+' tohumu',ekin:k,fiyat:Math.floor(c.tohum/2)};ITEMS[k]=ITEMS[k]||{ad:c.ad,fiyat:c.fiyat}}
 const HOT=8,BAG=16,MAXN=99;
 const fresh=()=>{const inv=Array(HOT+BAG).fill(null);
@@ -1594,7 +1595,7 @@ const BINALAR=[{id:'kumes',ad:'Kümes',w:3,h:2,altin:150,need:{odun:40,tas:20},
   {id:'yuva_okcu',ad:'Okçu yuvası',env:1,w:2,h:2,altin:80,need:{odun:20,tas:10},bilgi:'Kule savunması için savunmacı yuvası (2×2). Envantere gelir; kule savunmasında platoya kur, sonra üzerine dokunup elinde ok ve yay olan savunmacını ata. Uzaktan ok atar (menzil 7,5 kare).'},
   {id:'cadir',ad:'Şövalye çadırı',env:1,w:2,h:2,altin:100,need:{odun:25,tas:5},bilgi:'Kule savunması için savunmacı yuvası (2×2). Envantere gelir; platoya kur, elinde kılıç olan savunmacını ata. Şövalye çadırda durmaz: çadırın menzili içinde koridordaki toplanma noktasına çıkar, yanından geçen yaratıklarla kılıçla dövüşür ve onları yavaşlatır (yaratıklar ona saldırmaz). Çadıra dokunup ⚑ Toplanma noktası ile yerini seç.'},
   {id:'buyu_k',ad:'Büyücü kulesi',env:1,w:2,h:2,altin:150,need:{tas:30,bakir_k:1},bilgi:'Kule savunması için savunmacı yuvası (2×2). Envantere gelir; platoya kur, elinde asa olan savunmacını ata. Büyü topu çarptığı yerin çevresindeki yaratıklara da zarar verir; zeka büyünün gücünü artırır.'}];
-const KAP=12,KULUCKA=2,KW=10,KH=8,KDOOR={x:4,y:7},KSEPET={x:2,y:2},KTEKNE={x:7,y:2};
+const YUMURTLA=.45,KASA16=16,KAP=12,KULUCKA=2,KW=10,KH=8,KDOOR={x:4,y:7},KSEPET={x:2,y:2},KTEKNE={x:7,y:2};
 const KMAP=Array.from({length:KH},(_,y)=>Array.from({length:KW},(_,x)=>
   (x===KDOOR.x&&y===KDOOR.y)?'D':(y<2||x===0||x===KW-1||y===KH-1)?'#':(x===KSEPET.x&&y===KSEPET.y)?'N':(x===KTEKNE.x&&y===KTEKNE.y)?'U':','));
 const binaVar=id=>id==='kumes'?!!S.kumes:false;
@@ -2082,15 +2083,27 @@ function renderKisla(){
   ctx.setTransform(Z,0,0,Z,0,0);{const a=karanlik()*.3;if(a>0)r(0,0,LW,LH,`rgba(30,18,40,${a})`)}
   drawCS()}
 const kusSay=()=>{const c={tavuk:0,horoz:0,civciv:0};for(const b of S.kumes.kus)c[b.tip]++;return c};
+/* kuluçkadaki yumurta, geçen güne göre değişir: 1. gün düz, 2. gün çatlak ve sallanan (KULUCKA=2) */
+/* kolide tek yumurta */
+const tekYumurta=()=>cache('tekYum',()=>paint(64,64,P=>{shadowE(P,32,56,14,3,.25);ball(P,32,34,16,21,HX('#f4e8d2'),{q:5,k:.8});outl(P,[110,80,50],.5)}));
+function kulIkon(g){return iconURLc('kul'+g,()=>{const b=tekYumurta(),c=document.createElement('canvas');c.width=b.width;c.height=b.height;const x=c.getContext('2d'),s=b.width/64;
+  x.drawImage(b,0,0);x.globalCompositeOperation='source-atop';x.fillStyle=`rgba(255,200,120,${.12+g*.12})`;x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='source-over';
+  if(g>=1){x.strokeStyle='#5a3a1a';x.lineWidth=2.2*s;x.lineJoin='round';x.beginPath();x.moveTo(17*s,30*s);x.lineTo(23*s,25*s);x.lineTo(28*s,31*s);x.lineTo(33*s,24*s);x.lineTo(39*s,31*s);x.lineTo(46*s,26*s);x.stroke();
+    x.beginPath();x.moveTo(28*s,31*s);x.lineTo(26*s,38*s);x.stroke();x.fillStyle='#f2a020';x.beginPath();x.moveTo(30*s,20*s);x.lineTo(37*s,23*s);x.lineTo(30*s,26*s);x.fill()}
+  return c})}
+const _ikonC={};function iconURLc(k,f){if(!_ikonC[k])_ikonC[k]=f().toDataURL();return _ikonC[k]}
 function sepetUI(){
   const K=S.kumes,c=kusSay(),dolu=K.kus.length+K.sepet.kul.length>=KAP,horoz=c.horoz>0;
   const kg=K.sepet.kul.length?Math.min(...K.sepet.kul.map(e=>KULUCKA-e.g)):0;
   modal(`<h2>Yumurta sepeti</h2>
     <div class="rlist"><div class="rrow ok"><img src="${iconURL('i_tavuk')}" alt=""><span>Tavuk · Horoz · Civciv</span><b>${c.tavuk} · ${c.horoz} · ${c.civciv}</b></div>
     <div class="rrow ok"><img src="${iconURL('i_kumes')}" alt=""><span>Kümes</span><b>${K.kus.length} / ${KAP}</b></div>
-    <div class="rrow ok"><img src="${iconURL('yumurta')}" alt=""><span>Kuluçkada${K.sepet.kul.length?` · ${kg} günde çıkar`:''}</span><b>${K.sepet.kul.length}</b></div>
-    <div class="rrow ok"><img src="${iconURL('yumurta')}" alt=""><span>Sepette (toplanabilir)</span><b>${K.sepet.yum}</b></div></div>
-    <p><small>${dolu?'Kümes dolu: tavuklar artık kuluçkaya yatmıyor, yeni yumurtalar toplamak için sepette birikiyor.':!horoz?'Horoz olmadığı için yumurtalardan civciv çıkmaz; hepsi sepette birikir.':'Her sabah tavuklar %75 ihtimalle yumurtlar; kümeste yer varken yumurtalar kuluçkaya yatırılır.'}</small></p>
+</div>
+    <h3 class="kolbas">Kuluçkada${K.sepet.kul.length?` <small>· en yakını ${kg} günde çıkar</small>`:''}</h3>
+    <div class="koli">${(()=>{const L=K.sepet.kul.slice().sort((a,b)=>b.g-a.g);return Array.from({length:16},(_,i)=>{const e=L[i];return e?`<div class="goz kul${e.g>=1?' sal':''}"><img src="${kulIkon(e.g)}" alt=""><i>${e.g+1}. gün</i></div>`:'<div class="goz"></div>'}).join('')})()}</div>
+    <h3 class="kolbas">Toplanabilir yumurtalar <small>· ${K.sepet.yum}/16</small></h3>
+    <div class="koli">${Array.from({length:16},(_,i)=>i<K.sepet.yum?`<div class="goz"><img src="${iconURLc('tek',()=>tekYumurta())}" alt=""></div>`:'<div class="goz"></div>').join('')}</div>${K.sepet.yum>16?`<p class="kolfazla">Kasa dolu, yanında ${K.sepet.yum-16} yumurta daha var.</p>`:K.sepet.yum>=16?'<p class="kolfazla"><b>Kasa dolu:</b> yumurtaları alana kadar tavuklar yumurtlamaz.</p>':''}
+    <p><small>${dolu?'Kümes dolu: tavuklar artık kuluçkaya yatmıyor, yeni yumurtalar toplamak için sepette birikiyor.':!horoz?'Horoz olmadığı için yumurtalardan civciv çıkmaz; hepsi sepette birikir.':'Her sabah tavuklar %45 ihtimalle yumurtlar; kümeste yer varken yumurtalar kuluçkaya yatırılır.'}</small></p>
     <div class="btns"><button class="btn" id="x">Kapat</button>${K.sepet.kul.length?'<button class="btn" id="kul">Kuluçkadakileri de al</button>':''}<button class="btn y" id="al" ${K.sepet.yum?'':'disabled'}>Yumurtaları al (${K.sepet.yum})</button></div>`,c2=>{
     c2.querySelector('#x').onclick=close;
     const al=n=>{const kal=addItem('yumurta',n);if(kal===n){toast('Envanterinde yer yok.');return -1}return n-kal};
@@ -2104,10 +2117,11 @@ function kumesGun(){
   for(const b of K.kus){b.yas=(b.yas||0)+1;if(b.tip==='civciv'&&b.yas>=3){b.tip=b.cins||'tavuk';delete b.cins;buyuyen++}}
   K.sepet.kul.forEach(e=>e.g++);
   const cik=K.sepet.kul.filter(e=>e.g>=KULUCKA);K.sepet.kul=K.sepet.kul.filter(e=>e.g<KULUCKA);
-  for(const e of cik)if(K.kus.length<KAP){K.kus.push({tip:'civciv',cins:Math.random()<.25?'horoz':'tavuk',yas:0});yeniC++}else K.sepet.yum++;
+  for(const e of cik)if(K.kus.length<KAP){K.kus.push({tip:'civciv',cins:Math.random()<.25?'horoz':'tavuk',yas:0});yeniC++}else if(K.sepet.yum<KASA16)K.sepet.yum++;
   const horoz=K.kus.some(b=>b.tip==='horoz');
-  for(const b of K.kus)if(b.tip==='tavuk'&&Math.random()<.75){yeniY++;
-    if(horoz&&K.kus.length+K.sepet.kul.length<KAP)K.sepet.kul.push({g:0});else K.sepet.yum=Math.min(99,K.sepet.yum+1)}
+  /* yumurta kasası 16 gözlü: kasa doluysa (ve kuluçkaya yer yoksa) tavuklar yumurtlamaz */
+  for(const b of K.kus)if(b.tip==='tavuk'&&Math.random()<YUMURTLA){const kul=horoz&&K.kus.length+K.sepet.kul.length<KAP;if(!kul&&K.sepet.yum>=KASA16)continue;yeniY++;
+    if(kul)K.sepet.kul.push({g:0});else K.sepet.yum++}
   return `<p>Kümes: <b>${yeniY}</b> yeni yumurta${yeniC?` · <b>${yeniC}</b> civciv çıktı`:''}${buyuyen?` · <b>${buyuyen}</b> civciv büyüdü`:''}</p>`;
 }
 /* kümes içindeki tavukların gezinmesi (kayda girmez) */
@@ -2274,7 +2288,9 @@ function tdVur(e,dmg,k,dot){if(e.hp<=0)return;const p=tdPos(e.d,e.off),x=p.x,y=p
     if(k.ef&&e.hp>0){const b=1+(k.int||0)*.1;for(const f of k.ef){const m=KALM[f.q]*b;
       if(f.r==='kirmizi')e.yan={t:3,dps:1.5*m,k};else if(f.r==='yesil')e.zeh={t:6,dps:.8*m,k};else if(f.r==='mavi')e.buz={t:2,f:Math.min(.55,.12*KALM[f.q])}}}}
   if(e.hp<=0){k.oldu=(k.oldu||0)+1;if(k.gs!=null)xpVer(k,e.lider?50:10);if(tdSes())sfx('olum');for(let n=0;n<(e.lider?24:10);n++)tdP.push({x,y,vx:(Math.random()-.5)*80,vy:-20-Math.random()*50,t:.5,c:n%3===2&&e.lider?'#ffd24a':kc[n%2],s:2});if(e.lider)toast(`${YARATIK[e.tur].lider} düştü!`);kristalDus(e,x,y);ganimet(e,x,y)}}
-function kristalDus(e,x,y){if(Math.random()>(e.lider?.6:.07))return;
+/* saldırı haftası ilerledikçe ganimet şansı artar: hafta başına %15 */
+const ganKat=()=>1+.15*((td&&td.saldiri&&td.saldiri.w)||0);
+function kristalDus(e,x,y){if(Math.random()>Math.min(.95,(e.lider?.6:.07)*ganKat()))return;
   const R=Math.random(),q=e.lider?(R<.3?0:R<.75?1:R<.95?2:3):(R<.75?0:R<.94?1:R<.99?2:3),rs=Object.keys(KRIS),r=rs[Math.floor(Math.random()*rs.length)],id='kr_'+r+'_'+q;
   for(let n=0;n<(8+q*6);n++)tdP.push({x,y:y-4,vx:(Math.random()-.5)*70,vy:-30-Math.random()*50,t:.6,c:n%2?KRIS[r].c:KRIS[r].c2,s:q>=2?2:1.5});
   td.yaz=td.yaz||[];td.yaz.push({x,y:y-10,t:1.6,id,c:KALC[q]});
@@ -2282,9 +2298,9 @@ function kristalDus(e,x,y){if(Math.random()>(e.lider?.6:.07))return;
 /* tohum ve külçe düşürme */
 function ganimet(e,x,y){const yz=(id,n,dx,c)=>{(td.yaz=td.yaz||[]).push({x:x+dx,y:y-10,t:1.6,id,c});for(let k=0;k<6;k++)tdP.push({x:x+dx,y:y-4,vx:(Math.random()-.5)*50,vy:-25-Math.random()*40,t:.5,c,s:1.5});
     if(addItem(id,n)){toast('Envanterin dolu, ganimet kayboldu!');return false}last='';return true};
-  if(Math.random()<(e.lider?.6:.15)){const ks=Object.keys(CROPS),w=ks.map(k=>1/CROPS[k].tohum),tw=w.reduce((a,b)=>a+b,0);let r=Math.random()*tw,k=ks[0];for(let i=0;i<ks.length;i++){r-=w[i];if(r<=0){k=ks[i];break}}
+  if(Math.random()<Math.min(.95,(e.lider?.6:.15)*ganKat())){const ks=Object.keys(CROPS),w=ks.map(k=>1/CROPS[k].tohum),tw=w.reduce((a,b)=>a+b,0);let r=Math.random()*tw,k=ks[0];for(let i=0;i<ks.length;i++){r-=w[i];if(r<=0){k=ks[i];break}}
     const n=e.lider?2+Math.floor(Math.random()*3):1+(Math.random()<.3?1:0);if(yz('t_'+k,n,-7,'#8ad05a')&&e.lider)toast(`${n} ${ITEMS['t_'+k].ad.toLowerCase()} düştü!`)}
-  const R=Math.random(),ing=e.lider?(R<.04?'altin_k':R<.14?'demir_k':R<.34?'bakir_k':null):(R<.005?'altin_k':R<.02?'demir_k':R<.05?'bakir_k':null);
+  const R=Math.random()/ganKat(),ing=e.lider?(R<.04?'altin_k':R<.14?'demir_k':R<.34?'bakir_k':null):(R<.005?'altin_k':R<.02?'demir_k':R<.05?'bakir_k':null);
   if(ing&&yz(ing,1,7,ing==='altin_k'?'#f6c832':ing==='demir_k'?'#c8ccd2':'#d9822b')){toast(`${ITEMS[ing].ad} düştü!`);if(tdSes())sfx('hazir')}}
 let td=null,tdP=[],tdPress=null;
 function tdYeni(){
@@ -2386,8 +2402,9 @@ function saldiriBaslat(oto){if(!td)tdHazirla();if(!saldiriBekliyor()||!td.arada)
   toast(oto?`Hava karardı! ${YARATIK[td.saldiri.tur].cok} saldırıya geçti!`:`Boru çalındı! ${YARATIK[td.saldiri.tur].cok} geliyor!`);tdDalga()}
 function tdDalga(){if(!td.arada)return;if(td.dalga>=DMAX){td.dalga=0;td.kacan=0}td.dalga++;
   for(const a of ASKERLER()){if(a.yemek&&!a.yemek.aktif&&a.gorev){a.yemek.aktif=true;setTimeout(()=>toast(`${a.ad} yediği ${ITEMS[a.yemek.id].ad.toLowerCase()} sayesinde bu dalgada +%${a.yemek.hasar} hasar, +%${a.yemek.hiz} hızla savaşıyor!`),1200)}}const sa=td.saldiri,tur=sa?sa.tur:tdSecTur(),Y=YARATIK[tur],n=td.dalga;
-  if(sa){const w=sa.w,pz=sa.pazar?1:0;td.kalan=Math.max(3,Math.round((4+n)*Y.say*(1+.18*w)*(pz?1.25:1)));td.lider=pz&&n===DMAX?1:0;
-    td.hp=Math.round(SALD_HP*Y.can*Math.pow(1.12,n-1)*(1+.3*w)*(pz?SALD_PZ:1));td.hizC=1+.05*(n-1)+.03*Math.min(w,10)}
+  if(sa){const w=sa.w,pz=sa.pazar?1:0;td.kalan=Math.max(3,Math.round((4+n)*Y.say*(1+.38*w)*(pz?1.25:1)));td.lider=pz&&n===DMAX?1:0;
+    /* haftalar geçtikçe asıl artan yaratık sayısı (%38/hafta); can %30/hafta; hız haftayla artmaz */
+    td.hp=Math.round(SALD_HP*Y.can*Math.pow(1.12,n-1)*(1+.3*w)*(pz?SALD_PZ:1));td.hizC=1+.05*(n-1)}
   else{td.kalan=Math.max(3,Math.round((6+n*2)*Y.say));td.lider=n===DMAX?1:0;td.hp=Math.round(28*Math.pow(1.25,n-1)*Y.can);td.hizC=1+.06*(n-1)}
   td.tur=tur;td.spT=0;
   td.arada=false;td.sec=null;tdUI();toast(`${td.dalga}/${DMAX}. dalga: ${Y.cok} geliyor!${td.lider?' Bu dalgada lider de var!':''}`)}
@@ -3021,7 +3038,7 @@ const hamE=f=>Math.max(12,Math.min(30,20*Math.sqrt(f/55)));
 function yemek(id){
   if(id==='yumurta')return {E:15,k:1.1,sure:30,kal:'Taze'};
   if(id==='y_yumurta')return {E:40,k:1.5,sure:150,kal:'Ev yemeği'};
-  if(id.startsWith('y_')&&TARIF[id.slice(2)]){const top=TARIF[id.slice(2)].mal.reduce((a,m)=>a+malF(m),0);return {E:Math.round(Math.min(100,100*Math.pow(top/175,.6))),k:1.65,sure:210,kal:'Özel yemek'}}
+  if(id.startsWith('y_')&&TARIF[id.slice(2)]){const top=TARIF[id.slice(2)].mal.reduce((a,m)=>a+malF(m),0);return {E:Math.round(Math.min(100,100*Math.pow(top/TARIF.menemen.mal.reduce((a,m)=>a+malF(m),0),.6))),k:1.65,sure:210,kal:'Özel yemek'}}
   if(CROPS[id])return {E:Math.round(hamE(CROPS[id].fiyat)),k:1.15,sure:30,kal:'Taze'};
   const it=ITEMS[id];if(!it||!it.islem)return null;const h=hamE(CROPS[it.islem].fiyat);
   if(id.startsWith('y_'))return {E:Math.round(Math.min(90,h*2.6)),k:1.5,sure:150,kal:'Ev yemeği'};
