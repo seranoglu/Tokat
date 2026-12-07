@@ -1,6 +1,6 @@
 /* Tokat: internetsiz çalışma. Oyun dosyası her açılışta önce internetten denenir (yeni sürüm gelsin), yoksa önbellekten açılır. */
-const CACHE='tokat-v1';
-const DOSYALAR=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
+const CACHE='tokat-v2';
+const DOSYALAR=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./muzik.mp3'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(DOSYALAR)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
