@@ -379,7 +379,7 @@ const RECIPES=[
   {id:'ocak',n:1,need:{tas:25},bilgi:'Cevher eritir. Üst yuvaya bakır, demir ya da altın cevheri (en çok 60), alt yuvaya yakıt olarak odun (en çok 50) koy. 4 cevher + 1 odun → 1 külçe, her külçe 1 oyun saati sürer.'},
   {id:'kazan',n:1,need:{tas:15,odun:10,demir_k:1},bilgi:'Bir ürün koy, ertesi sabah reçel ya da turşu olarak al. 2,5 kat fiyata satılır.'},
   {id:'ors',n:1,need:{odun:10,tas:10,demir_k:3},bilgi:'Örse dokun: kazma, balta, çapa, kova ve savunma silahlarını (ok ve yay, kılıç, asa) sırayla bakıra, demire, altına yükselt. Kazma ve balta daha az darbede kırar, çapa ve kova daha az enerji harcar, silahlar her özellikte bonus verir.'},
-  {id:'tohummak',n:1,need:{odun:20,tas:10,altin_k:1},bilgi:'Bir ürün koy, ertesi sabah o üründen 2 tohum al.'},
+  {id:'tohummak',n:1,need:{odun:20,tas:10,altin_k:1},bilgi:'Bir ürün koy, yarım saat (oyun saati) sonra o üründen 2 tohum al.'},
   {id:'ok_yay',n:1,need:{odun:12,bakir_k:1},bilgi:'Savunmacının eline verilen yay ve ok kılıfı. Kışla kapısında oturan savunmacıyla konuşup ver; okçu yuvasına atanabilir. Uzaktan ok atar.'},
   {id:'kilic',n:1,need:{demir_k:1,odun:2},bilgi:'Savunmacının eline verilen çelik kılıç. Kışla kapısında ver; şövalye çadırına atanabilir. Yakına gelen yaratığa güçlü kılıç darbesi vurur.'},
   {id:'asa',n:1,need:{odun:10,altin_k:1},bilgi:'Ucunda parlayan taşı olan büyü asası. Kışla kapısında ver; büyücü kulesine atanabilir. Çevreye de zarar veren büyü topu atar; zeka etkisini artırır.'}];
@@ -1656,8 +1656,7 @@ const ASKERLER=()=>S.kislalar.map(K=>K.asker).filter(Boolean);
 const kislaAt=(x,y)=>S.kislalar.find(K=>x>=K.x&&x<K.x+3&&y>=K.y&&y<K.y+2);
 const sandAt=(x,y)=>S.kislalar.find(K=>K.asker&&x===K.x+2&&y===K.y+1);
 const GOREV_YER={yuva_okcu:'okçu yuvasında',cadir:'şövalye çadırında',buyu_k:'büyücü kulesinde'};
-function sandalye(K){const a=K.asker;if(a&&a.gorev){const k=td&&td.kule.find(k=>k.i===a.gorev.i&&k.j===a.gorev.j),q=k||(S.tdKule||[]).find(q=>q.i===a.gorev.i&&q.j===a.gorev.j);
-  return toast(`${a.ad} çiftliği korumak için ${GOREV_YER[q&&q.tip]||'savunma bölgesinde'} görevde. Onunla oradan konuşabilirsin.`)}return askerUI(K)}
+function sandalye(K){return askerUI(K)}
 function kislaMap(){for(const K of S.kislalar)for(let j=0;j<2;j++)for(let i=0;i<3;i++)MAP[K.y+j][K.x+i]='Q'}
 const adayAt=(x,y)=>S.kislalar.find(K=>K.aday&&x===K.x+1&&y===K.y+2);
 const ADLAR=['Bora','Tolga','Alp','Kaan','Arda','Mert','Cem','Oğuz','Ece','Selin','Zeynep','Elif','Deniz','Aslı','Defne','Barış','Emre','Kerem','Nehir','Ilgaz','Tuna','Yağmur'];
@@ -1809,8 +1808,6 @@ function oturTex(gs,sl){return cache('otur'+gs+(sl||''),()=>{
     for(const x of [22,34]){cyl(P,x,50,9,8,HX('#3a3a44'));rect(P,x-1,56,11,6,HX('#3a2818'),{bev:1})}outl(P,[30,20,14],.5)});
   g.drawImage(arka,0,0);g.save();g.beginPath();g.rect(0,0,64,52);g.clip();g.drawImage(askerTex(gs,'down',0,sl),0,8);g.restore();g.drawImage(on,0,0);c.ox=0;c.oy=-2;return c})}
 function drawOturan(K){const a=K.asker;if(!a)return;const X=(K.x+2)*T,Y=(K.y+1)*T;
-  /* görevdeki savunmacı kışla önünde oturmaz (bacadan duman tütmeye devam eder) */
-  if(a.gorev){if(Math.random()<.1)parts.push({x:K.x*T+36+Math.random()*2,y:K.y*T-9,vx:2+Math.random()*3,vy:-8-Math.random()*5,t:1.6,c:'rgba(215,215,220,.55)',s:Math.random()<.5?1.5:2,g:0});return}
   const t=oturTex(a.gs,a.silah);ctx.drawImage(t,X,Y-2+(Math.floor(clock*1.2)%2?0:.25),16,18);
   if(Math.random()<.1)parts.push({x:K.x*T+36+Math.random()*2,y:K.y*T-9,vx:2+Math.random()*3,vy:-8-Math.random()*5,t:1.6,c:`rgba(${200+Math.random()*30|0},${200+Math.random()*30|0},${205+Math.random()*30|0},.55)`,s:Math.random()<.5?1.5:2,g:0});
   if(lvHazir(a)||(a.puan||0)>0){const by=Y-8+Math.sin(clock*4)*1.3,pl=.5+.5*Math.sin(clock*6);ctx.fillStyle=`rgba(90,190,60,${.85+.15*pl})`;ctx.beginPath();ctx.arc(X+8,by,4.6,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=.6;ctx.stroke();
@@ -2950,6 +2947,10 @@ function renderKasa(){
     <div class="kgrid${CA().length===16?' g8':CA().length>9?' genis':''}">${CA().map((v,k)=>`<button class="slot kslot" data-k="${k}" aria-label="${v?ITEMS[v.id].ad:'Boş'}">${v?`<img src="${iconURL(v.id)}" alt="">${v.n>1?`<span class="n">${v.n}</span>`:''}`:''}</button>`).join('')}</div>
     <p class="ktip">${cont&&cont.mode==='dolap'?'Dolaptaki yiyeceğe dokun: geri al':'Kasadaki eşyaya dokun: geri al'}</p>`;
 }
+/* tohum makinesi: yarım oyun saatinde (30 oyun dakikası) tohum çıkarır; kazan sabah hazır olmaya devam eder */
+const TOHUM_DK=30;
+function makineTick(dt){for(const o of S.obj)if(o.id==='tohummak'&&o.in){o.ilerle=(o.ilerle||0)+dt*1.4;if(o.ilerle>=TOHUM_DK){o.out=MAKINE.tohummak(o.in.id);o.in=null;o.ilerle=0;
+  if(SC==='out'&&Math.hypot(P.px-o.x*T,P.py-o.y*T)<T*10)sfx('hazir');save()}}}
 function ocakTick(dt){
   for(const o of S.obj)if(o.id==='ocak'){
     if(!ocakCan(o)){o.prog=0;continue}
@@ -3528,7 +3529,7 @@ function useObj(o,tool,it){
   if(MAKINE[o.id]){
     if(o.out){const k=addItem(o.out.id,o.out.n);if(k===o.out.n)return toast('Envanterinde yer yok.');toast(`${ITEMS[o.out.id].ad}${o.out.n-k>1?' ×'+(o.out.n-k):''} aldın!`);if(k)o.out.n=k;else o.out=null;sfx('ekim');save();last='';hud();return}
     if(o.in)return toast(`${ITEMS[o.id].ad} çalışıyor, yarın sabah hazır.`);
-    if(it&&CROPS[it.id]){o.in={id:it.id,n:1};it.n--;if(!it.n){S.inv[S.sel]=null;S.sel=-1}puff(o.x,o.y,o.id==='ocak'?'#ff8a24':'#a8743c',5);sfx('yerlestir');save();last='';hud();toast(`${ITEMS[it.id].ad} kondu. Yarın sabah hazır olur.`);return}
+    if(it&&CROPS[it.id]){o.in={id:it.id,n:1};it.n--;if(!it.n){S.inv[S.sel]=null;S.sel=-1}puff(o.x,o.y,o.id==='ocak'?'#ff8a24':'#a8743c',5);sfx('yerlestir');save();last='';hud();o.ilerle=0;toast(`${ITEMS[it.id].ad} kondu. ${o.id==='tohummak'?'Yarım saatte tohum olur.':'Yarın sabah hazır olur.'}`);return}
     return toast(`Bir ürün seçip ${ITEMS[o.id].ad.toLowerCase()} üstüne dokun.`);
   }
 }
@@ -3659,7 +3660,7 @@ function update(dt){
   if(modalOpen||(sellOpen&&!(cont&&cont.mode==='ocak'))||mv||bp||uyku)return;
   askTick(dt);if(enikZ>0)enikZ-=dt;
   if(!td)tdHazirla();tdUpdate(dt);
-  ocakTick(dt);
+  ocakTick(dt);makineTick(dt);
   mutfakTick(dt);kusTick(dt);
   if(cs){updateCS(dt);return}
   S.dk+=dt*1.4;
