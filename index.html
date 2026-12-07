@@ -2915,13 +2915,8 @@ function hud(){
 }
 function slotTap(i){
   if(sellOpen){toKasa(i);return}
-  if(pick>=0){
-    if(pick===i){pick=-1;if(i===S.sel)S.sel=-1;hud();return}
-    const a=S.inv[pick],b=S.inv[i];
-    if(a&&b&&a.id===b.id&&!ITEMS[a.id].alet){const m=Math.min(MAXN-b.n,a.n);b.n+=m;a.n-=m;if(!a.n)S.inv[pick]=null}
-    else{S.inv[pick]=b;S.inv[i]=a}
-    save();pick=-1;if(i<HOT)S.sel=i;hud();return}
-  if(bagOpen&&S.inv[i]){pick=i;if(i<HOT)S.sel=i;hud();return}
+  /* yer değiştirme yalnız sürükle-bırak ile; dokunmak sadece seçer (çantadaki yuvaya dokunmak bir şey yapmaz) */
+  pick=-1;
   if(i<HOT)S.sel=i===S.sel?-1:i;
   hud();
 }
